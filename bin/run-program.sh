@@ -25,7 +25,12 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\tprograms.stdout\n' >&9
+    features='tests.results_per_test\tprograms.stdout'
+    # bin/build-program.sh leaves .worlds-lines when the traced build worked.
+    if [ -e "$1/.worlds-lines" ]; then
+        features="${features}\tprograms.executed_lines"
+    fi
+    printf "@launched\t${features}\n" >&9
 fi
 
 cd "$1" || exit 1

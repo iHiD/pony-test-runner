@@ -60,6 +60,15 @@ The program's output, error output and exit code are its own.
 
 `bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
 
+### Executed lines
+
+The image builds a ponyc plugin, `plugin/worlds_lines.c`, with `bin/build-plugins.sh`.
+`bin/build-program.sh` first builds the program with the plugin and `program/_worlds_lines.pony` added to the folder.
+The plugin adds a call to the line tracer before each statement of `main.pony`, and a call after each statement that sets a variable.
+The traced program sends `@line_started` and `@variable_changed` on the calls pipe, and stops sending lines after 10,000.
+If the traced build fails, the script builds the plain program, and `bin/run-program.sh` leaves `programs.executed_lines` out of `@launched`.
+The plugin uses ponyc's internal headers, so it has to be rebuilt for each version of ponyc.
+
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which builds and runs the programs in `program-tests/` with a stand-in for the caller.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
