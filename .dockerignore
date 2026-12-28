@@ -10,3 +10,5 @@ bin/run-tests.sh
 tests/
 bin/run-program-tests.sh
 program-tests/
+plugin/*.so
+program/*.a
