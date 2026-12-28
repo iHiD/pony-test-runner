@@ -1,0 +1,40 @@
+@launched	tests.results_per_test	programs.stdout	programs.executed_lines
+@line_started	5
+program_started	0
+@line_started	6
+move	6
+@line_started	6
+turn_left	6
+@line_started	7
+@variable_changed	15	steps	2
+@line_started	16
+@variable_changed	16	taken	0
+@line_started	17
+@line_started	18
+move	18
+@line_started	19
+@variable_changed	19	taken	1
+@line_started	17
+@line_started	18
+move	18
+@line_started	19
+@variable_changed	19	taken	2
+@line_started	17
+@line_started	21
+@variable_changed	7	total	2
+@line_started	8
+@variable_changed	8	total	3
+@line_started	9
+@variable_changed	9	count	0
+@line_started	10
+@line_started	11
+@variable_changed	11	count	1
+@line_started	10
+@line_started	11
+@variable_changed	11	count	2
+@line_started	10
+@line_started	11
+@variable_changed	11	count	3
+@line_started	10
+@line_started	11
+@variable_changed	11	count	4

@@ -1,7 +1,25 @@
-@launched	tests.results_per_test	programs.stdout
+@launched	tests.results_per_test	programs.stdout	programs.executed_lines
+@line_started	5
 program_started	0
+@line_started	7
 move	7
+@line_started	8
 turn_left	8
+@line_started	9
 can_move	9
+@line_started	10
+@variable_changed	14	steps	2
+@line_started	15
+@variable_changed	15	taken	0
+@line_started	16
+@line_started	17
 move	17
+@line_started	18
+@variable_changed	18	taken	1
+@line_started	16
+@line_started	17
 move	17
+@line_started	18
+@variable_changed	18	taken	2
+@line_started	16
+@line_started	12

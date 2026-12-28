@@ -76,13 +76,32 @@ check "maze: output" "$(cat "${work_dir}/output")" "Finished"
 
 echo "maze: a failed call stops the program"
 run_program 'error\tYou walked into a wall'
-check "maze, failed call: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout,program_started 0,move 7,"
+check "maze, failed call: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.executed_lines,@line_started 5,program_started 0,@line_started 7,move 7,"
 check "maze, failed call: exit code" "${program_exit_code}" 1
 
 echo "maze: a done reply ends the program"
 run_program 'done'
-check "maze, done: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout,program_started 0,move 7,"
+check "maze, done: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.executed_lines,@line_started 5,program_started 0,@line_started 7,move 7,"
 check "maze, done: exit code" "${program_exit_code}" 0
+
+echo "lines: the traced build sends each line and each change"
+build_program program-tests/lines
+check "lines: build exit code" "${build_exit_code}" 0
+check "lines: build output" "$(cat "${work_dir}/build-output")" ""
+run_program 'ok\ttrue'
+check "lines: exit code" "${program_exit_code}" 0
+head -n 40 "${work_dir}/received" | diff - program-tests/lines/expected_start.txt || exit_code=1
+# The program runs about 12,000 lines, and the tracer stops after 10,000.
+check "lines: lines started" "$(grep -c '^@line_started' "${work_dir}/received")" 10000
+check "lines: lines stopped" "$(grep '^@lines_stopped' "${work_dir}/received" | tr '\t' ' ')" "@lines_stopped 11"
+check "lines: last call" "$(tail -n 1 "${work_dir}/received" | tr '\t' ' ')" "move 13"
+
+echo "untraced: a program whose traced build fails runs untraced"
+build_program program-tests/untraced
+check "untraced: build exit code" "${build_exit_code}" 0
+check "untraced: build output" "$(cat "${work_dir}/build-output")" ""
+run_program 'ok\ttrue'
+check "untraced: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout,program_started 0,move 6,"
 
 echo "does-not-compile: the compiler's error and exit code come back from the build"
 build_program program-tests/does-not-compile
