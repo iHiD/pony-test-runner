@@ -60,6 +60,16 @@ The program's output, error output and exit code are its own.
 
 `bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
 
+### Stdout per line
+
+The image builds a ponyc plugin, `plugin/worlds_stdout.c`, with `bin/build-plugins.sh`.
+`bin/build-program.sh` first builds the program with the plugin and `program/_worlds_stdout.pony` added to the folder.
+The plugin sends each `X.out.print(...)`, `write`, `printv` and `writev` in `main.pony` through a class that writes `@stdout_written` with the print's line on the calls pipe.
+`env.out` is an actor, so a plain print can reach stdout after later world calls, and the hooked print keeps its place among them.
+A print through another name, such as `let o = env.out` and then `o.print(...)`, still goes to stdout.
+If the hooked build fails, the script builds the plain program, and `bin/run-program.sh` leaves `programs.stdout_per_line` out of `@launched`.
+The plugin uses ponyc's internal headers, so it has to be rebuilt for each version of ponyc.
+
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which builds and runs the programs in `program-tests/` with a stand-in for the caller.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
