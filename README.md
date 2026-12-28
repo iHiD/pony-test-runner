@@ -60,6 +60,15 @@ The program's output, error output and exit code are its own.
 
 `bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
 
+### Structured errors
+
+The image builds a ponyc plugin, `plugin/worlds_errors.c`, with `bin/build-plugins.sh`.
+`bin/build-program.sh` builds the program with the plugin.
+When ponyc unloads the plugin, the plugin writes each compile error as `@error_raised`, with its kind, line, column, message and the compiler's text, and the script sends them on the calls pipe.
+If ponyc never ran the plugin's visit, the program has a syntax error, and only the first one is sent.
+If the program crashes from a signal, `bin/run-program.sh` sends a `runtime` error that names the signal, with no line.
+The plugin uses ponyc's internal headers, so it has to be rebuilt for each version of ponyc.
+
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which builds and runs the programs in `program-tests/` with a stand-in for the caller.
 
 [test-runners]: https://github.com/exercism/docs/tree/main/building/tooling/test-runners
