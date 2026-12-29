@@ -1,4 +1,4 @@
-@launched	tests.results_per_test	programs.stdout	programs.executed_lines
+@launched	tests.results_per_test	programs.stdout	programs.executed_lines	programs.stdout_per_line	programs.structured_errors
 @line_started	5
 program_started	0
 @line_started	6
