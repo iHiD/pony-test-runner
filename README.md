@@ -58,15 +58,32 @@ The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named 
 The program inherits them, and its library uses them to send each call to the caller and read the reply.
 The program's output, error output and exit code are its own.
 
-`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and, when the build supports it, `programs.executed_lines`, separated by tabs.
+`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and each `programs` feature below that the build supports, separated by tabs.
 
 ### Executed lines
 
 The image builds a ponyc plugin, `plugin/worlds_lines.c`, with `bin/build-plugins.sh`.
-`bin/build-program.sh` first builds the program with the plugin and `program/_worlds_lines.pony` added to the folder.
+`bin/build-program.sh` first builds a traced program with this plugin and the stdout plugin below, and with `program/_worlds_lines.pony` and `program/_worlds_stdout.pony` added to the folder.
 The plugin adds a call to the line tracer before each statement of `main.pony`, and a call after each statement that sets a variable.
 The traced program sends `@line_started` and `@variable_changed` on the calls pipe, and stops sending lines after 10,000.
-If the traced build fails, the script builds the plain program, and `bin/run-program.sh` leaves `programs.executed_lines` out of `@launched`.
+The plugin uses ponyc's internal headers, so it has to be rebuilt for each version of ponyc.
+
+### Stdout per line
+
+The image builds a ponyc plugin, `plugin/worlds_stdout.c`, with `bin/build-plugins.sh`.
+The plugin sends each `X.out.print(...)`, `write`, `printv` and `writev` in `main.pony` through a class that writes `@stdout_written` with the print's line on the calls pipe.
+`env.out` is an actor, so a plain print can reach stdout after later world calls, and the hooked print keeps its place among them.
+A print through another name, such as `let o = env.out` and then `o.print(...)`, still goes to stdout.
+If the traced build fails, the script builds the plain program, and `bin/run-program.sh` leaves `programs.executed_lines` and `programs.stdout_per_line` out of `@launched`.
+The plugin uses ponyc's internal headers, so it has to be rebuilt for each version of ponyc.
+
+### Structured errors
+
+The image builds a ponyc plugin, `plugin/worlds_errors.c`, with `bin/build-plugins.sh`.
+`bin/build-program.sh` builds the plain program with the plugin, when there is no traced program.
+When ponyc unloads the plugin, the plugin writes each compile error as `@error_raised`, with its kind, line, column, message and the compiler's text, and the script sends them on the calls pipe.
+If ponyc never ran the plugin's visit, the program has a syntax error, and only the first one is sent.
+If the program crashes from a signal, `bin/run-program.sh` sends a `runtime` error that names the signal, with no line.
 The plugin uses ponyc's internal headers, so it has to be rebuilt for each version of ponyc.
 
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which builds and runs the programs in `program-tests/` with a stand-in for the caller.
